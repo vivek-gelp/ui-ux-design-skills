@@ -1,0 +1,12 @@
+{
+  "name": "ui-ux-design-skills",
+  "owner": { "name": "vivek-gelp", "url": "https://github.com/vivek-gelp" },
+  "description": "UI/UX design skills for Claude",
+  "plugins": [
+    {
+      "name": "ui-ux-design-skills",
+      "source": "./",
+      "description": "Render design options, review readability on every screen size, and design apps and websites."
+    }
+  ]
+}

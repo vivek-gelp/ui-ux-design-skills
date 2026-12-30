@@ -1,0 +1,8 @@
+id,url,title,purpose,audience,primary_action,template,parent_id,nav_location,owner,review_by,status,redirect_to,lang,translation_of,source_updated,audit
+home,/,(Site name: what it does in a few words),What do you do and how do I start?,(who),(one next step),home,,header,(owner),,draft,,en,,,
+services,/services/,(Services: site name),Which service fits my need?,(who),Open a service,hub,home,header,(owner),,draft,,en,,,
+svc-example,/services/service-name,(Service name: site name),What exactly is it and what does it cost?,(who),(one next step),service,services,hub,(owner),,draft,,en,,,
+about,/about,(About: site name),Can I trust them?,(who),Contact us,about,home,header,(owner),,draft,,en,,,
+contact,/contact,(Contact: site name),How do I reach a person and how fast?,(who),Send an enquiry,contact,home,header,(owner),,draft,,en,,,
+privacy,/privacy,(Privacy notice: site name),What happens to my data?,(who),Contact us,legal,home,footer,(owner),,draft,,en,,,
+404,/404,Page not found,Where do I go now?,everyone,Go to home or search,404,home,none,(owner),,draft,,en,,,

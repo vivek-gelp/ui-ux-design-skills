@@ -1,0 +1,86 @@
+{
+  "version": "2026-12.1",
+  "description": "Direction axes for deal.py and divergence.py. A direction is one value per axis. Dealing requires every pair of directions to differ on at least 4 of the 8 axes, always including accent_hue (bands at least 60 degrees apart, or one side 'none') and type_genre. Hues are OKLCH degrees.",
+  "min_axes_different": 4,
+  "min_accent_hue_gap_deg": 60,
+  "ledger_match_axes": 6,
+  "axes": {
+    "surface": {
+      "values": ["light", "mid", "dark"],
+      "notes": "Dominant page background. mid = a tinted mid-light tone (L about 0.86-0.9), not grey for its own sake.",
+      "L": {"light": [0.965, 0.99], "mid": [0.85, 0.9], "dark": [0.15, 0.22]}
+    },
+    "neutral": {
+      "values": ["cool", "true", "warm"],
+      "notes": "Temperature of greys and surfaces, always low chroma. Warm on a light surface is capped below the cream-parchment cluster (chroma < 0.01) unless that cluster is allowed.",
+      "H": {"cool": [230, 265], "true": [0, 360], "warm": [30, 85]},
+      "C": {"cool": [0.006, 0.016], "true": [0.0, 0.003], "warm": [0.006, 0.02]},
+      "C_cap_light_warm": 0.008
+    },
+    "accent_hue": {
+      "values": ["crimson-rose", "vermilion", "amber-ochre", "gold-olive", "leaf", "emerald", "teal", "cyan-sky", "azure-blue", "indigo-violet", "purple-plum", "magenta-fuchsia", "none"],
+      "bands": {
+        "crimson-rose": [0, 30], "vermilion": [30, 60], "amber-ochre": [60, 90], "gold-olive": [90, 120],
+        "leaf": [120, 150], "emerald": [150, 180], "teal": [180, 210], "cyan-sky": [210, 240],
+        "azure-blue": [240, 270], "indigo-violet": [270, 300], "purple-plum": [300, 330], "magenta-fuchsia": [330, 360]
+      },
+      "notes": "'none' pairs only with accent_strategy mono-status."
+    },
+    "accent_strategy": {
+      "values": ["single", "two-hue", "mono-status"],
+      "notes": "single = one interaction colour; two-hue = interaction colour plus one supporting hue for emphasis or data; mono-status = neutrals only, colour reserved for status (success, warning, danger, info)."
+    },
+    "type_genre": {
+      "values": ["humanist-sans", "geometric-sans", "grotesque", "condensed-display-sans", "serif-text-sans", "slab", "mono-led"],
+      "indic_ok": {"humanist-sans": true, "geometric-sans": true, "grotesque": true, "condensed-display-sans": false, "serif-text-sans": true, "slab": false, "mono-led": false},
+      "examples": {
+        "humanist-sans": ["Source Sans 3", "Fira Sans", "Noto Sans", "Open Sans", "Atkinson Hyperlegible"],
+        "geometric-sans": ["Outfit", "Jost", "Manrope", "Plus Jakarta Sans", "Lexend"],
+        "grotesque": ["Work Sans", "Public Sans", "IBM Plex Sans", "Instrument Sans", "Hanken Grotesk"],
+        "condensed-display-sans": ["Barlow Condensed + Barlow", "Archivo Narrow + Archivo", "Sofia Sans Condensed + Sofia Sans"],
+        "serif-text-sans": ["Source Serif 4 + Source Sans 3", "Literata + Public Sans", "Newsreader + Public Sans", "Noto Serif + Noto Sans"],
+        "slab": ["Roboto Slab + Roboto", "Zilla Slab + Work Sans", "Bitter + Source Sans 3"],
+        "mono-led": ["IBM Plex Mono + IBM Plex Sans", "JetBrains Mono + Hanken Grotesk", "Space Mono + Work Sans"]
+      },
+      "notes": "Examples are open-licence families to start from, not prescriptions; rotate sources so no family becomes the new default. indic_ok false means a matching Indic face is hard to find; deal.py avoids these genres when Indic scripts are required [U]. Any family must still pass glyph_coverage.py for the product's scripts."
+    },
+    "shape": {
+      "values": ["sharp", "soft", "round", "pill"],
+      "radius_px": {"sharp": [0, 2], "soft": [4, 8], "round": [12, 16], "pill": [999, 999]}
+    },
+    "layout": {
+      "values_by_mode": {
+        "Operate": ["list-detail", "card-feed", "table-first", "task-stepper"],
+        "Persuade": ["split-hero", "editorial-column", "product-led", "statement"],
+        "Read": ["single-column", "sidebar-toc", "magazine-grid", "card-feed"],
+        "Experience": ["full-bleed-stage", "statement", "editorial-column", "card-feed"]
+      },
+      "notes": "Layout archetype of the key screen. Pick values that suit the content; deal.py draws from the mode's list."
+    },
+    "density": {
+      "values": ["compact", "default", "comfortable"],
+      "control_height_px": {
+        "pointer": {"compact": 32, "default": 40, "comfortable": 48},
+        "touch": {"compact": 44, "default": 48, "comfortable": 56}
+      },
+      "notes": "Touch platforms never go below 44; transient postures avoid compact."
+    }
+  },
+  "font_genres": {
+    "inter": "grotesque", "inter tight": "grotesque", "roboto": "grotesque", "helvetica": "grotesque", "helvetica neue": "grotesque", "arial": "grotesque",
+    "work sans": "grotesque", "public sans": "grotesque", "ibm plex sans": "grotesque", "instrument sans": "grotesque", "hanken grotesk": "grotesque", "dm sans": "geometric-sans",
+    "system-ui": "grotesque", "-apple-system": "grotesque", "segoe ui": "humanist-sans", "sans-serif": "grotesque",
+    "source sans 3": "humanist-sans", "source sans pro": "humanist-sans", "fira sans": "humanist-sans", "noto sans": "humanist-sans", "open sans": "humanist-sans",
+    "atkinson hyperlegible": "humanist-sans", "lato": "humanist-sans", "nunito sans": "humanist-sans", "dejavu sans": "humanist-sans", "verdana": "humanist-sans",
+    "noto sans tamil": "humanist-sans", "noto sans devanagari": "humanist-sans", "mukta": "humanist-sans", "hind": "humanist-sans", "anek tamil": "humanist-sans",
+    "outfit": "geometric-sans", "jost": "geometric-sans", "manrope": "geometric-sans", "plus jakarta sans": "geometric-sans", "lexend": "geometric-sans",
+    "poppins": "geometric-sans", "montserrat": "geometric-sans", "futura": "geometric-sans", "avenir": "geometric-sans", "satoshi": "geometric-sans", "general sans": "geometric-sans",
+    "barlow condensed": "condensed-display-sans", "archivo narrow": "condensed-display-sans", "sofia sans condensed": "condensed-display-sans",
+    "bebas neue": "condensed-display-sans", "anton": "condensed-display-sans", "league gothic": "condensed-display-sans", "dejavu sans condensed": "condensed-display-sans",
+    "source serif 4": "serif-text-sans", "source serif pro": "serif-text-sans", "literata": "serif-text-sans", "newsreader": "serif-text-sans", "noto serif": "serif-text-sans",
+    "merriweather": "serif-text-sans", "lora": "serif-text-sans", "playfair display": "serif-text-sans", "georgia": "serif-text-sans", "times new roman": "serif-text-sans",
+    "fraunces": "serif-text-sans", "eb garamond": "serif-text-sans", "cormorant garamond": "serif-text-sans", "dejavu serif": "serif-text-sans", "serif": "serif-text-sans",
+    "roboto slab": "slab", "zilla slab": "slab", "bitter": "slab", "arvo": "slab", "rockwell": "slab", "josefin slab": "slab",
+    "ibm plex mono": "mono-led", "jetbrains mono": "mono-led", "space mono": "mono-led", "fira code": "mono-led", "dejavu sans mono": "mono-led", "monospace": "mono-led", "courier new": "mono-led"
+  }
+}

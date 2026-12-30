@@ -1,0 +1,10 @@
+{
+  "name": "ui-ux-design-skills",
+  "version": "1.0.0",
+  "description": "Seven UI/UX design skills: render two or three design options to choose from, review readability, contrast and layout on phone, tablet and desktop, and design apps and websites.",
+  "author": { "name": "vivek-gelp", "url": "https://github.com/vivek-gelp" },
+  "homepage": "https://github.com/vivek-gelp/ui-ux-design-skills",
+  "repository": "https://github.com/vivek-gelp/ui-ux-design-skills",
+  "license": "MIT",
+  "keywords": ["ui", "ux", "design", "accessibility", "contrast", "responsive", "wcag"]
+}

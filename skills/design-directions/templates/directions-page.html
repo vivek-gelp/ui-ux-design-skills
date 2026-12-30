@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Directions: [product name]</title>
+<!--
+  Directions comparison page (design-directions skill, gate D2).
+  - One <section data-direction="X"> per direction, stacked vertically, phone width first.
+  - Every direction renders THE SAME key screen with THE SAME real content. Only the visual system differs.
+  - Replace every [bracketed] text with real content from the product before showing. Never lorem ipsum,
+    never invented metrics or testimonials; label sample data as sample.
+  - Set the --dd-* properties on each section from the dealt seed (scripts/deal.py) after adjusting it to the subject.
+    divergence.py reads them when no browser is available, and reads computed styles when one is.
+  - Keep data-role="screen" on the key-screen wrapper and data-role="primary" on the primary action.
+  - Set data-layout on the screen wrapper to the seed's layout axis. Supported (every value deal.py can emit):
+    Operate: list-detail, card-feed, table-first, task-stepper; Persuade: split-hero, editorial-column,
+    product-led, statement; Read: single-column, sidebar-toc, magazine-grid, card-feed; Experience:
+    full-bleed-stage, statement, editorial-column, card-feed. The markup stays identical; CSS changes the
+    skeleton (order, grouping, item treatment). The .media block shows only in layouts that use one; fill it
+    with a real product image or a labelled bracket, never stock filler. divergence.py compares data-layout.
+  - Fonts: if web fonts cannot be loaded here, keep the intended family first in --dd-font-* and say in the
+    summary that the render used a fallback.
+-->
+<style>
+  /* Page chrome: deliberately plain so it does not compete with the directions. */
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ececec; color: #1b1b1b; font: 16px/1.5 system-ui, sans-serif; }
+  .page-head { padding: 16px; max-width: 430px; margin: 0 auto; }
+  .page-head h1 { font-size: 20px; line-height: 1.3; margin: 0 0 4px; }
+  .page-head p { margin: 0; color: #444; }
+  .direction { max-width: 430px; margin: 16px auto 32px; padding: 0 12px; }
+  .meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
+  .meta .letter { grid-row: span 2; font: 700 32px/1 system-ui, sans-serif; }
+  .meta h2 { margin: 0; font: 600 18px/1.3 system-ui, sans-serif; }
+  .meta .why { margin: 0; color: #333; font-size: 15px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; padding: 0; list-style: none; font-size: 13px; }
+  .chips li { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #c8c8c8; border-radius: 4px; padding: 2px 8px; }
+  .chips .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #0003; }
+
+  /* The key screen, driven by the direction's properties. */
+  .screen {
+    background: var(--dd-surface); color: var(--dd-text);
+    font-family: var(--dd-font-body); font-size: var(--dd-text-size, 16px); line-height: 1.5;
+    border-radius: 12px; overflow: hidden; border: 1px solid #0002; min-height: 600px;
+  }
+  .screen h1, .screen h2, .screen h3 { font-family: var(--dd-font-heading); line-height: 1.2; margin: 0; }
+  .screen .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-bottom: 1px solid var(--dd-border); }
+  .screen .bar h1 { font-size: 22px; }
+  .screen main { padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr);
+                 grid-template-areas: "items" "key" "field" "primary"; }
+  .screen [data-role="card"] { grid-area: key; background: var(--dd-raised); border-radius: var(--dd-radius); padding: 16px; border: 1px solid var(--dd-border); }
+  .screen [data-role="card"] h2 { font-size: 20px; }
+  .screen .media { grid-area: media; display: none; min-height: 200px; border-radius: var(--dd-radius); background: var(--dd-raised);
+                   border: 1px dashed var(--dd-border-strong); place-items: center; padding: 16px; text-align: center; color: var(--dd-muted); }
+  .screen .muted { color: var(--dd-muted); }
+  .screen ul.items { grid-area: items; list-style: none; margin: 0; padding: 0; }
+  .screen ul.items li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--dd-border); }
+  .screen .field { grid-area: field; }
+  .screen .num { font-variant-numeric: tabular-nums; }
+  .screen label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .screen input { width: 100%; min-height: var(--dd-control-h); border-radius: var(--dd-radius); border: 1px solid var(--dd-border-strong);
+                  background: var(--dd-surface); color: var(--dd-text); font: inherit; font-size: 16px; padding: 0 12px; }
+  .screen button { min-height: var(--dd-control-h); border-radius: var(--dd-radius); font: 600 16px/1.2 var(--dd-font-body); padding: 0 20px; cursor: pointer; }
+  .screen [data-role="primary"] { grid-area: primary; background: var(--dd-accent); color: var(--dd-on-accent); border: 0; width: 100%; }
+  .screen .secondary { background: transparent; color: var(--dd-text); border: 1px solid var(--dd-border-strong); }
+  .screen :focus-visible { outline: 3px solid var(--dd-accent); outline-offset: 2px; }
+
+  /* ---- Layout archetypes: set data-layout on .screen to the seed's layout axis. ----
+     The markup is identical for every archetype; only the skeleton (order, grouping, item treatment) changes,
+     so the same real content renders as a genuinely different screen. Values match data/axes.json. */
+
+  /* Operate */
+  .screen[data-layout="list-detail"] ul.items li::after { content: "\203A"; color: var(--dd-muted); font-size: 20px; line-height: 1; }
+  .screen[data-layout="list-detail"] [data-role="card"] { border-left: 4px solid var(--dd-accent); }
+  .screen[data-layout="card-feed"] main { grid-template-areas: "key" "items" "field" "primary"; }
+  .screen[data-layout="card-feed"] ul.items { display: grid; gap: 12px; }
+  .screen[data-layout="card-feed"] ul.items li { flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--dd-border);
+                                               border-radius: var(--dd-radius); background: var(--dd-raised); }
+  .screen[data-layout="card-feed"] ul.items li .num { font-size: 20px; color: var(--dd-text); }
+  .screen[data-layout="table-first"] .bar { padding: 8px 12px; }
+  .screen[data-layout="table-first"] main { padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr) auto;
+                                          grid-template-areas: "key key" "items items" "field primary"; align-items: end; }
+  .screen[data-layout="table-first"] [data-role="card"] { border-radius: 0; border-width: 0 0 1px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 12px; }
+  .screen[data-layout="table-first"] [data-role="card"] h2 { font-size: 16px; }
+  .screen[data-layout="table-first"] [data-role="card"] p { margin: 0; }
+  .screen[data-layout="table-first"] ul.items::before { content: "Item \2003\2003 Value"; display: block; padding: 6px 12px; font-size: 13px; font-weight: 600;
+                                                      color: var(--dd-muted); border-bottom: 2px solid var(--dd-border-strong); word-spacing: 0; }
+  .screen[data-layout="table-first"] ul.items li { padding: 8px 12px; }
+  .screen[data-layout="table-first"] ul.items li:nth-child(even) { background: var(--dd-raised); }
+  .screen[data-layout="table-first"] ul.items li .num { text-align: right; min-width: 5ch; }
+  .screen[data-layout="table-first"] .field { padding: 12px; }
+  .screen[data-layout="table-first"] [data-role="primary"] { width: auto; margin: 12px; }
+  .screen[data-layout="task-stepper"] main { grid-template-areas: "steps" "key" "field" "primary" "items"; counter-reset: step; }
+  .screen[data-layout="task-stepper"] main::before { grid-area: steps; content: "Step 2 of 3"; font-weight: 600; padding-bottom: 8px;
+                                                   border-bottom: 4px solid var(--dd-accent); width: 66%; }
+  .screen[data-layout="task-stepper"] [data-role="card"] { background: transparent; border: 0; padding: 0; }
+  .screen[data-layout="task-stepper"] [data-role="card"] h2 { font-size: 26px; }
+  .screen[data-layout="task-stepper"] ul.items li { counter-increment: step; justify-content: flex-start; align-items: center; }
+  .screen[data-layout="task-stepper"] ul.items li::before { content: counter(step); display: inline-grid; place-items: center; flex: none;
+                                                          width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--dd-border-strong); font-size: 14px; }
+  .screen[data-layout="task-stepper"] ul.items li .num { margin-left: auto; }
+  .screen[data-layout="task-stepper"] [data-role="primary"] { position: sticky; bottom: 12px; }
+
+  /* Persuade */
+  .screen[data-layout="split-hero"] main { grid-template-areas: "media" "key" "primary" "items" "field"; }
+  .screen[data-layout="split-hero"] .media { display: grid; min-height: 220px; }
+  .screen[data-layout="split-hero"] [data-role="card"] { background: transparent; border: 0; padding: 0; }
+  .screen[data-layout="split-hero"] [data-role="card"] h2 { font-size: 32px; }
+  .screen[data-layout="split-hero"] ul.items { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .screen[data-layout="split-hero"] ul.items li { flex-direction: column; border: 0; border-top: 2px solid var(--dd-accent); }
+  .screen[data-layout="editorial-column"] main, .screen[data-layout="single-column"] main { grid-template-areas: "key" "items" "field" "primary"; padding: 24px 20px; }
+  .screen[data-layout="editorial-column"] [data-role="card"] { background: transparent; border: 0; padding: 0 0 16px; border-bottom: 1px solid var(--dd-border-strong); border-radius: 0; }
+  .screen[data-layout="editorial-column"] [data-role="card"] h2 { font-size: 34px; letter-spacing: -0.01em; }
+  .screen[data-layout="editorial-column"] ul.items { counter-reset: n; }
+  .screen[data-layout="editorial-column"] ul.items li { counter-increment: n; display: grid; grid-template-columns: 2ch 1fr; column-gap: 12px; border: 0; }
+  .screen[data-layout="editorial-column"] ul.items li::before { content: counter(n); font-family: var(--dd-font-heading); font-size: 22px; color: var(--dd-muted); grid-row: span 2; }
+  .screen[data-layout="product-led"] main { grid-template-areas: "media" "key" "items" "field" "primary"; }
+  .screen[data-layout="product-led"] .media { display: grid; min-height: 300px; border-style: solid; }
+  .screen[data-layout="product-led"] ul.items { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .screen[data-layout="product-led"] ul.items li { flex-direction: column; gap: 2px; }
+  .screen[data-layout="statement"] main { grid-template-areas: "key" "primary" "items" "field"; padding: 32px 20px; }
+  .screen[data-layout="statement"] [data-role="card"] { background: transparent; border: 0; padding: 0; min-height: 300px; display: grid; align-content: end; }
+  .screen[data-layout="statement"] [data-role="card"] h2 { font-size: 44px; line-height: 1.05; }
+  .screen[data-layout="statement"] ul.items li { font-size: 15px; }
+
+  /* Read */
+  .screen[data-layout="single-column"] { text-align: center; }
+  .screen[data-layout="single-column"] [data-role="card"] { background: transparent; border: 0; padding: 0; }
+  .screen[data-layout="single-column"] [data-role="card"] h2 { font-size: 28px; }
+  .screen[data-layout="single-column"] ul.items li { flex-direction: column; align-items: center; gap: 2px; }
+  .screen[data-layout="single-column"] .field { text-align: left; }
+  .screen[data-layout="sidebar-toc"] main { grid-template-areas: "items" "key" "field" "primary"; }
+  .screen[data-layout="sidebar-toc"] ul.items { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .screen[data-layout="sidebar-toc"] ul.items li { flex: none; max-width: 70%; flex-direction: column; gap: 0; padding: 8px 12px;
+                                                 border: 1px solid var(--dd-border-strong); border-radius: var(--dd-radius); font-size: 14px; }
+  .screen[data-layout="magazine-grid"] main { grid-template-columns: 1fr 1fr; grid-template-areas: "media key" "items items" "field field" "primary primary"; }
+  .screen[data-layout="magazine-grid"] .media { display: grid; min-height: 160px; }
+  .screen[data-layout="magazine-grid"] [data-role="card"] h2 { font-size: 18px; }
+  .screen[data-layout="magazine-grid"] ul.items { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .screen[data-layout="magazine-grid"] ul.items li { flex-direction: column; border: 1px solid var(--dd-border); border-radius: var(--dd-radius); padding: 12px; }
+  .screen[data-layout="magazine-grid"] ul.items li:first-child { grid-column: span 2; }
+
+  /* Experience */
+  .screen[data-layout="full-bleed-stage"] main { padding: 0 0 16px; grid-template-areas: "media" "key" "items" "field" "primary"; }
+  .screen[data-layout="full-bleed-stage"] .media { display: grid; min-height: 360px; border-radius: 0; border: 0; }
+  .screen[data-layout="full-bleed-stage"] [data-role="card"] { margin: -72px 16px 0; position: relative; }
+  .screen[data-layout="full-bleed-stage"] ul.items, .screen[data-layout="full-bleed-stage"] .field,
+  .screen[data-layout="full-bleed-stage"] [data-role="primary"] { margin: 0 16px; width: auto; }
+
+  /* Wider viewports: two-pane variants for the archetypes that have one. */
+  @media (min-width: 720px) {
+    .direction { max-width: 960px; }
+    .screen[data-layout="list-detail"] main { grid-template-columns: 2fr 3fr; grid-template-areas: "items key" "items field" "items primary"; align-items: start; }
+    .screen[data-layout="sidebar-toc"] main { grid-template-columns: 220px 1fr; grid-template-areas: "items key" "items field" "items primary"; }
+    .screen[data-layout="sidebar-toc"] ul.items { flex-direction: column; overflow: visible; }
+    .screen[data-layout="split-hero"] main { grid-template-columns: 1fr 1fr; grid-template-areas: "key media" "primary media" "items items" "field field"; }
+  }
+  .page-foot { max-width: 430px; margin: 0 auto 48px; padding: 16px; background: #fff; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <header class="page-head">
+    <h1>[Product]: [N] directions for [key screen]</h1>
+    <p>Same screen, same content, different visual systems. Pick one, or remix (for example "A's layout with C's type").</p>
+  </header>
+
+  <!-- Direction A: replace the --dd-* values with the adjusted seed -->
+  <section class="direction" data-direction="A" aria-labelledby="dA"
+    style="--dd-surface:#f6f7f9; --dd-raised:#ffffff; --dd-text:#1d2330; --dd-muted:#545b69; --dd-border:#dde1e8; --dd-border-strong:#7c8494; --dd-accent:#3155b5; --dd-on-accent:#ffffff; --dd-font-heading:'Public Sans', sans-serif; --dd-font-body:'Public Sans', sans-serif; --dd-radius:6px; --dd-control-h:48px; --dd-text-size:16px;">
+    <div class="meta">
+      <span class="letter" aria-hidden="true">A</span>
+      <h2 id="dA">[Two-word name]</h2>
+      <p class="why">[One sentence: why this fits the subject.]</p>
+    </div>
+    <ul class="chips" aria-label="Direction A system">
+      <li><span class="sw" style="background:#3155b5"></span>[colour name]: action</li>
+      <li><span class="sw" style="background:#f6f7f9"></span>[colour name]: surface</li>
+      <li>[Heading family] / [body family]</li>
+      <li>[shape], [density], [layout]</li>
+    </ul>
+    <div class="screen" data-role="screen" data-layout="list-detail">
+      <div class="bar"><h1>[Real screen title]</h1><button class="secondary" type="button">[Secondary action]</button></div>
+      <main>
+        <div class="media" aria-hidden="true">[Real product photo or illustration]</div>
+        <section data-role="card">
+          <h2>[Most important thing on this screen]</h2>
+          <p class="muted">[Real supporting line, e.g. due time or status]</p>
+          <p class="num">[Real key number with unit]</p>
+        </section>
+        <ul class="items">
+          <li><span>[Real item one]</span><span class="num muted">[value]</span></li>
+          <li><span>[Real item two, a long name that wraps to test worst-case content]</span><span class="num muted">[value]</span></li>
+          <li><span>[Real item three]</span><span class="num muted">[value]</span></li>
+        </ul>
+        <div class="field"><label for="fA">[Field label]</label><input id="fA" type="text" autocomplete="off"></div>
+        <button data-role="primary" type="button">[Verb + object, e.g. Submit report]</button>
+      </main>
+    </div>
+  </section>
+
+  <!-- Direction B -->
+  <section class="direction" data-direction="B" aria-labelledby="dB"
+    style="--dd-surface:#1a1d1b; --dd-raised:#232724; --dd-text:#e9ece9; --dd-muted:#b3b9b4; --dd-border:#343a36; --dd-border-strong:#7d857f; --dd-accent:#7fc9a0; --dd-on-accent:#102117; --dd-font-heading:'Barlow Condensed', sans-serif; --dd-font-body:'Barlow', sans-serif; --dd-radius:0px; --dd-control-h:56px; --dd-text-size:17px;">
+    <div class="meta">
+      <span class="letter" aria-hidden="true">B</span>
+      <h2 id="dB">[Two-word name]</h2>
+      <p class="why">[One sentence: why this fits the subject.]</p>
+    </div>
+    <ul class="chips" aria-label="Direction B system">
+      <li><span class="sw" style="background:#7fc9a0"></span>[colour name]: action</li>
+      <li><span class="sw" style="background:#1a1d1b"></span>[colour name]: surface</li>
+      <li>[Heading family] / [body family]</li>
+      <li>[shape], [density], [layout]</li>
+    </ul>
+    <div class="screen" data-role="screen" data-layout="card-feed">
+      <div class="bar"><h1>[Real screen title]</h1><button class="secondary" type="button">[Secondary action]</button></div>
+      <main>
+        <div class="media" aria-hidden="true">[Real product photo or illustration]</div>
+        <section data-role="card">
+          <h2>[Most important thing on this screen]</h2>
+          <p class="muted">[Real supporting line]</p>
+          <p class="num">[Real key number with unit]</p>
+        </section>
+        <ul class="items">
+          <li><span>[Real item one]</span><span class="num muted">[value]</span></li>
+          <li><span>[Real item two, a long name that wraps to test worst-case content]</span><span class="num muted">[value]</span></li>
+          <li><span>[Real item three]</span><span class="num muted">[value]</span></li>
+        </ul>
+        <div class="field"><label for="fB">[Field label]</label><input id="fB" type="text" autocomplete="off"></div>
+        <button data-role="primary" type="button">[Verb + object]</button>
+      </main>
+    </div>
+  </section>
+
+  <!-- Direction C (optional; delete the section for two directions) -->
+  <section class="direction" data-direction="C" aria-labelledby="dC"
+    style="--dd-surface:#e7ece9; --dd-raised:#f4f7f5; --dd-text:#1f2622; --dd-muted:#4d5751; --dd-border:#c9d2cc; --dd-border-strong:#6f7a73; --dd-accent:#a33a5c; --dd-on-accent:#ffffff; --dd-font-heading:'Source Serif 4', serif; --dd-font-body:'Source Sans 3', sans-serif; --dd-radius:14px; --dd-control-h:44px; --dd-text-size:16px;">
+    <div class="meta">
+      <span class="letter" aria-hidden="true">C</span>
+      <h2 id="dC">[Two-word name]</h2>
+      <p class="why">[One sentence: why this fits the subject.]</p>
+    </div>
+    <ul class="chips" aria-label="Direction C system">
+      <li><span class="sw" style="background:#a33a5c"></span>[colour name]: action</li>
+      <li><span class="sw" style="background:#e7ece9"></span>[colour name]: surface</li>
+      <li>[Heading family] / [body family]</li>
+      <li>[shape], [density], [layout]</li>
+    </ul>
+    <div class="screen" data-role="screen" data-layout="task-stepper">
+      <div class="bar"><h1>[Real screen title]</h1><button class="secondary" type="button">[Secondary action]</button></div>
+      <main>
+        <div class="media" aria-hidden="true">[Real product photo or illustration]</div>
+        <section data-role="card">
+          <h2>[Most important thing on this screen]</h2>
+          <p class="muted">[Real supporting line]</p>
+          <p class="num">[Real key number with unit]</p>
+        </section>
+        <ul class="items">
+          <li><span>[Real item one]</span><span class="num muted">[value]</span></li>
+          <li><span>[Real item two, a long name that wraps to test worst-case content]</span><span class="num muted">[value]</span></li>
+          <li><span>[Real item three]</span><span class="num muted">[value]</span></li>
+        </ul>
+        <div class="field"><label for="fC">[Field label]</label><input id="fC" type="text" autocomplete="off"></div>
+        <button data-role="primary" type="button">[Verb + object]</button>
+      </main>
+    </div>
+  </section>
+
+  <footer class="page-foot">
+    <p><strong>Your pick:</strong> reply with a letter, or a remix such as "B's colours with A's type". Nothing else will be built until you choose.</p>
+    <p>Checked before showing: text contrast (WCAG 2.2 AA) and that the options differ measurably. Not checked: [list, e.g. real fonts if a fallback rendered].</p>
+  </footer>
+</body>
+</html>

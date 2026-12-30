@@ -1,0 +1,101 @@
+{
+  "version": "2026-12.1",
+  "description": "Default looks that recur in model-generated design. Rule (Reflex tier): a cluster may not be used unless the brief or DESIGN.md explicitly asks for it; an override is recorded in DESIGN.md under 'Allowed clusters' with the user's words. Colour values are OKLCH: L 0-1, C chroma, H hue in degrees. A ban list alone does not prevent convergence; subject grounding and the direction axes do most of the work.",
+  "fields": {
+    "signature": "Measurable signature on rendered output or declared tokens. 'surface' = dominant page background, 'accent' = primary action / highlight colour.",
+    "seed_match": "How deal.py recognises the cluster in an undrawn direction seed (axis values plus a concrete accent hue). null when the cluster is not a colour/type choice.",
+    "source_signals": "Strings or CSS features a static scan can look for."
+  },
+  "clusters": [
+    {
+      "id": "dark-metallic-accent",
+      "label": "Dark surface with a metallic or warm accent (gold, amber, brass, bronze, copper, orange)",
+      "includes": ["dark background with gold highlights", "black and gold luxury", "night sky with gold", "orange or copper on near-black"],
+      "signature": {"surface": {"L_max": 0.25}, "accent": {"H_range": [35, 100], "C_min": 0.08}},
+      "seed_match": {"surface": ["dark"], "accent_H_range": [35, 100]},
+      "source_signals": [],
+      "why": "The most common 'premium' default; categories such as astrology, finance and luxury fall into it automatically."
+    },
+    {
+      "id": "cream-parchment",
+      "label": "Warm cream or parchment background",
+      "includes": ["cream background with serif headings", "parchment with terracotta or olive accent", "beige paper look"],
+      "signature": {"surface": {"L_range": [0.92, 0.98], "H_range": [60, 100], "C_range": [0.01, 0.05]}},
+      "seed_match": {"surface": ["light"], "neutral": ["warm"], "surface_C_min": 0.01, "surface_H_range": [60, 100]},
+      "source_signals": [],
+      "why": "The usual escape from purple gradients; reads as 'heritage' or 'calm' for any subject, so it identifies none."
+    },
+    {
+      "id": "purple-blue-gradient",
+      "label": "Purple-to-blue gradient",
+      "includes": ["violet to indigo hero", "blue-purple gradient buttons"],
+      "signature": {"gradient": {"stops_H_span": [250, 310]}},
+      "seed_match": {"accent_strategy": ["two-hue"], "accent_H_range": [250, 310], "second_H_range": [250, 310]},
+      "source_signals": ["linear-gradient", "radial-gradient"],
+      "why": "The original generic AI-product look."
+    },
+    {
+      "id": "near-black-acid",
+      "label": "Near-black surface with a single acid accent (lime, cyan, magenta)",
+      "includes": ["black with neon green", "terminal hacker look"],
+      "signature": {"surface": {"L_max": 0.2}, "accent": {"C_min": 0.2}},
+      "seed_match": {"surface": ["dark"], "accent_C_min": 0.2},
+      "source_signals": [],
+      "why": "The next cluster models reach for when the first two are banned."
+    },
+    {
+      "id": "dark-glow",
+      "label": "Dark theme with coloured glow or blur shadows",
+      "includes": ["neon glow cards", "coloured box-shadow halos"],
+      "signature": {"surface": {"L_max": 0.3}, "css": "box-shadow or text-shadow or filter: drop-shadow with a chromatic colour (C > 0.08) and blur >= 12px on cards or text"},
+      "seed_match": null,
+      "source_signals": ["box-shadow", "text-shadow", "drop-shadow"],
+      "why": "Decoration standing in for hierarchy."
+    },
+    {
+      "id": "saas-card-kit",
+      "label": "Grid of identical feature cards",
+      "includes": ["three-up icon tile, heading, text cards", "cards inside cards"],
+      "signature": {"dom": ">= 3 sibling cards with identical radius and shadow, each with an icon tile above a heading"},
+      "seed_match": null,
+      "source_signals": [],
+      "why": "Template structure that ignores what the content needs."
+    },
+    {
+      "id": "gradient-text",
+      "label": "Gradient-filled headings or metrics",
+      "includes": ["background-clip: text headlines"],
+      "signature": {"css": "background-clip: text (or -webkit-background-clip: text) on headings or numbers"},
+      "seed_match": null,
+      "source_signals": ["background-clip: text", "-webkit-background-clip: text", "-webkit-text-fill-color: transparent"],
+      "why": "Hurts legibility and contrast checking; a strong generic tell."
+    },
+    {
+      "id": "glass-everywhere",
+      "label": "Translucent blur on ordinary surfaces",
+      "includes": ["glassmorphism cards", "frosted panels everywhere"],
+      "signature": {"css": "backdrop-filter on elements other than floating chrome (nav bars, sheets, popovers)"},
+      "seed_match": null,
+      "source_signals": ["backdrop-filter"],
+      "why": "Reduces contrast, ignores Reduce Transparency, imitates a platform material badly."
+    },
+    {
+      "id": "default-font-unreasoned",
+      "label": "Default UI font with no recorded reason",
+      "includes": ["Inter only", "Roboto only", "system-ui only"],
+      "signature": {"fonts": {"only_families": ["Inter", "Roboto", "system-ui", "-apple-system", "Segoe UI", "Helvetica", "Arial", "sans-serif"]}, "exempt_if": "DESIGN.md Type section names the family with a reason"},
+      "seed_match": null,
+      "source_signals": ["font-family"],
+      "why": "A tell only when nothing was decided. A brand that chose the family keeps it."
+    },
+    {
+      "id": "template-chrome",
+      "label": "Template trim used together",
+      "includes": ["tracked all-caps eyebrow + middle-dot meta line + arrow-suffixed CTA"],
+      "signature": {"dom": "uppercase letter-spaced label above a heading, a '·'-separated meta string and a CTA ending in an arrow glyph, all in one view"},
+      "seed_match": null,
+      "source_signals": ["text-transform: uppercase", "letter-spacing", " · ", "→"],
+      "why": "Each piece is harmless; together they are the template signature."
+    }
+  ]
+}

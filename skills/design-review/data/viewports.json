@@ -1,0 +1,14 @@
+{
+  "_comment": "Render matrix for design-review. Sizes in CSS px. 'core' runs in light and dark; 'stress' runs once (light). Last reviewed: 2026-12.",
+  "core": [
+    {"name": "phone", "width": 390, "height": 844},
+    {"name": "tablet", "width": 768, "height": 1024},
+    {"name": "desktop", "width": 1440, "height": 900}
+  ],
+  "stress": [
+    {"name": "reflow-320", "width": 320, "height": 640, "why": "WCAG 1.4.10 reflow at 320 CSS px"},
+    {"name": "text-200", "width": 390, "height": 844, "text_scale": 2.0, "why": "WCAG 1.4.4 text resized to 200% (simulated by scaling computed font sizes)"}
+  ],
+  "themes": ["light", "dark"],
+  "reduced_motion_on": "phone"
+}
